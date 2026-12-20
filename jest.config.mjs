@@ -3,8 +3,10 @@ export default {
     preset: 'ts-jest',
     testEnvironment: 'jsdom',
     testMatch: ['<rootDir>/**/*.test.ts?(x)'],
+    // 這些相依套件只發 ESM，要經過 transform 才能在 jest 裡載入
+    transformIgnorePatterns: ['/node_modules/(?!(@acrool|motion|framer-motion|motion-dom|motion-utils)/)'],
     transform: {
-        '^.+\\.(t|j)sx?$': [
+        '^.+\\.(t|j)sx?$|^.+\\.mjs$': [
             '@swc/jest',
             {
                 jsc: {
@@ -19,7 +21,7 @@ export default {
     },
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
-        "\\.(css)$": "identity-obj-proxy",
+        "\\.(css|scss)$": "<rootDir>/jest/styleMock.cjs",
     },
 };
 

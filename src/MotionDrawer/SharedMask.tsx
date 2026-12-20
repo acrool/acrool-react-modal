@@ -36,7 +36,14 @@ const SharedMaskLayer = ({
         const el = ref.current;
 
         if(!el || checkIsSkipMotion()){
-            if(!isPresent) safeToRemove?.();
+            if(!isPresent){
+                // 不能在這裡直接呼叫：AnimatePresence 在自己的 layout effect 才把這個節點登記成離場中，
+                // 它比子元件的 layout effect 晚跑，太早呼叫會被忽略、節點永遠不會移除。
+                // 排到這次 commit 結束之後再通知；期間又被開啟就不移除
+                queueMicrotask(() => {
+                    if(!isPresentRef.current) safeToRemove?.();
+                });
+            }
             return;
         }
 
