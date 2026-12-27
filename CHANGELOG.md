@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/acrool/acrool-react-modal/compare/v2.0.1...v2.1.0) (2026-12-27)
+
+
+### Features
+
+* add maskAnimation to adjust the timing of the mask ([f063310](https://github.com/acrool/acrool-react-modal/commit/f0633108145c61fb5ac51f04b8847d6ab750aafe))
+
 ### [2.0.1](https://github.com/acrool/acrool-react-modal/compare/v2.0.0...v2.0.1) (2026-12-20)
 
 
