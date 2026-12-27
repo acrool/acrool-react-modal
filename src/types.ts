@@ -48,17 +48,22 @@ export type TModalEase = 'linear'|'easeIn'|'easeOut'|'easeInOut'|[number, number
 type TKeyframeValue = string|number;
 
 /**
+ * 一段動畫的時間與曲線 (時間的單位是秒)
+ */
+export interface IModalAnimationOptions {
+    duration?: number
+    delay?: number
+    ease?: TModalEase
+}
+
+/**
  * 一段動畫 (由 Web Animations API 播放)
  * keyframes: CSS 屬性對應的影格，單一值代表「由目前狀態到該值」，陣列代表完整影格
  * 位移、縮放請寫成 transform 字串，例如 {transform: ['translateY(20px)', 'translateY(0px)']}
  */
 export interface IModalAnimation {
     keyframes: Record<string, TKeyframeValue|TKeyframeValue[]>
-    options?: {
-        duration?: number,
-        delay?: number,
-        ease?: TModalEase,
-    }
+    options?: IModalAnimationOptions
 }
 
 /**
@@ -73,8 +78,25 @@ export type TAnimationConfig = {
     exit?: IModalAnimation,
 }
 
+/**
+ * 遮罩的動畫設定
+ * 遮罩固定是淡入、淡出，這裡只調整時間與曲線；沒有給的用預設值 (0.2 秒、不延遲)
+ * enter: 淡入
+ * exit: 淡出，例如 {delay: .05} 讓內容先收掉、背景晚一點才亮回來
+ */
+export type TMaskAnimationConfig = {
+    enter?: IModalAnimationOptions,
+    exit?: IModalAnimationOptions,
+}
+
 export interface IModalOptions{
     animation?: TAnimationConfig
+    /**
+     * 遮罩的動畫設定
+     *
+     * 共用遮罩只有一張：淡入用「讓遮罩出現的那一層」的設定，淡出用「最後關閉的那一層」的設定
+     */
+    maskAnimation?: TMaskAnimationConfig
     className?: string
     style?: CSS.Properties
     isMaskHidden?: boolean
