@@ -254,6 +254,15 @@ const ExamplePage = () => {
   }
   ```
 
+- `maskAnimation`: timing of the mask fade (default `.2` seconds, no delay). Only `duration` / `delay` / `ease` can be set
+   ```tsx
+  // the content leaves first, the background brightens slightly later
+  maskAnimation = {
+     exit: {duration: .2, delay: .05, ease: [.3, 0, .4, 1]},
+  }
+  ```
+  The shared mask is a single element: it fades in with the options of the modal that brings it in, and fades out with the options of the last modal closed.
+
 
 There is also a example that you can play with it:
 

@@ -3,13 +3,15 @@ import {useAnimate} from 'motion/react-mini';
 import React, {useLayoutEffect, useRef} from 'react';
 
 import {getMaskZIndex, useMaskState} from '../maskStore';
+import {TMaskAnimationConfig} from '../types';
 import styles from './motion-drawer.module.scss';
-import {checkIsSkipMotion, maskDuration} from './utils';
+import {checkIsSkipMotion, getMaskMotionOptions} from './utils';
 
 
 interface IMaskLayerProps {
     topToken: number
     onClick?: () => void
+    maskAnimation?: TMaskAnimationConfig
 }
 
 
@@ -19,10 +21,12 @@ interface IMaskLayerProps {
  * 需放在 AnimatePresence 內：進場淡入，離場淡出後才移除節點
  * @param topToken 最上層 Modal 的 token
  * @param onClick 點擊遮罩時的行為
+ * @param maskAnimation 最上層 Modal 的遮罩動畫設定；離場時 AnimatePresence 保留最後一次的 props，用的就是最後關閉的那一層
  */
 const SharedMaskLayer = ({
     topToken,
     onClick,
+    maskAnimation,
 }: IMaskLayerProps) => {
     const [isPresent, safeToRemove] = usePresence();
     const [, animate] = useAnimate();
@@ -51,12 +55,12 @@ const SharedMaskLayer = ({
             // 由目前的透明度接續淡入：第一次進場是 0，淡出途中又被開啟時不會先跳回 0
             const from = el.dataset.entered ? Number(getComputedStyle(el).opacity): 0;
             el.dataset.entered = 'true';
-            animate(el, {opacity: [from, 1]}, {duration: maskDuration});
+            animate(el, {opacity: [from, 1]}, getMaskMotionOptions('enter', maskAnimation));
             return;
         }
 
         // 離場動畫播完才讓 AnimatePresence 移除節點；動畫被中斷時也要移除，避免節點殘留
-        animate(el, {opacity: 0}, {duration: maskDuration}).finished
+        animate(el, {opacity: 0}, getMaskMotionOptions('exit', maskAnimation)).finished
             .catch(() => undefined)
             .then(() => {
                 if(!isPresentRef.current) safeToRemove?.();
@@ -102,7 +106,7 @@ const SharedMaskLayer = ({
  *   所以「換層」時不會有遮罩消失再出現的閃爍。
  */
 const SharedMask = () => {
-    const {visible, topToken, topOnMaskClick} = useMaskState();
+    const {visible, topToken, topOnMaskClick, topMaskAnimation} = useMaskState();
 
     return <AnimatePresence>
         {visible && topToken !== null && (
@@ -110,6 +114,7 @@ const SharedMask = () => {
                 key="acrool-shared-mask"
                 topToken={topToken}
                 onClick={topOnMaskClick}
+                maskAnimation={topMaskAnimation}
             />
         )}
     </AnimatePresence>;

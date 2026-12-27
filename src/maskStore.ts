@@ -1,5 +1,7 @@
 import {useSyncExternalStore} from 'react';
 
+import {TMaskAnimationConfig} from './types';
+
 
 /**
  * 共用遮罩 (Shared Mask) 全域協調 store
@@ -30,6 +32,8 @@ export interface IMaskEntry {
     token: number
     /** 點此遮罩時要執行的關閉行為（對應「點最上層遮罩關閉該層」） */
     onMaskClick?: () => void
+    /** 這一層的遮罩動畫設定 */
+    maskAnimation?: TMaskAnimationConfig
 }
 
 export interface IMaskState {
@@ -39,6 +43,8 @@ export interface IMaskState {
     topToken: number | null
     /** 最上層 Modal 的點擊關閉行為 */
     topOnMaskClick?: () => void
+    /** 最上層 Modal 的遮罩動畫設定 */
+    topMaskAnimation?: TMaskAnimationConfig
 }
 
 
@@ -85,7 +91,7 @@ function recompute(): IMaskState {
     if (top === null) {
         return {visible: false, topToken: null, topOnMaskClick: undefined};
     }
-    return {visible: true, topToken: top.token, topOnMaskClick: top.onMaskClick};
+    return {visible: true, topToken: top.token, topOnMaskClick: top.onMaskClick, topMaskAnimation: top.maskAnimation};
 }
 
 
@@ -95,7 +101,8 @@ function emit() {
     if (
         next.visible !== snapshot.visible ||
         next.topToken !== snapshot.topToken ||
-        next.topOnMaskClick !== snapshot.topOnMaskClick
+        next.topOnMaskClick !== snapshot.topOnMaskClick ||
+        next.topMaskAnimation !== snapshot.topMaskAnimation
     ) {
         snapshot = next;
         listeners.forEach(listener => listener());
@@ -106,10 +113,10 @@ function emit() {
 /**
  * 登記一個「需要遮罩」的 Modal，回傳唯一遞增 token
  */
-export function registerMask(onMaskClick?: () => void): number {
+export function registerMask(onMaskClick?: () => void, maskAnimation?: TMaskAnimationConfig): number {
     seq += 1;
     const token = seq;
-    entries.set(token, {token, onMaskClick});
+    entries.set(token, {token, onMaskClick, maskAnimation});
     emit();
     return token;
 }

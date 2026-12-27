@@ -1,10 +1,20 @@
-import {IModalAnimation} from '../types';
+import {IModalAnimation, IModalAnimationOptions, TMaskAnimationConfig} from '../types';
 
 
 /**
- * 遮罩動畫的時間 (秒)，每層自己的遮罩與共用遮罩相同
+ * 遮罩動畫預設的時間 (秒)
  */
-export const maskDuration = .2;
+const maskDuration = .2;
+
+
+/**
+ * 遮罩淡入、淡出的時間與曲線，每層自己的遮罩與共用遮罩相同
+ * @param step 進場或離場
+ * @param maskAnimation 該層的遮罩動畫設定
+ */
+export const getMaskMotionOptions = (step: 'enter'|'exit', maskAnimation?: TMaskAnimationConfig): IModalAnimationOptions => {
+    return {duration: maskDuration, ...maskAnimation?.[step]};
+};
 
 
 /**

@@ -6,10 +6,10 @@ import React, {ForwardedRef, ReactNode, useEffect, useId, useLayoutEffect, useRe
 import BodyScroll from '../bodyScroll';
 import {getDrawerZIndex, registerMask, unregisterMask} from '../maskStore';
 import {useModal} from '../ModalProvider';
-import {IModalAnimation, IModalOptions} from '../types';
+import {IModalOptions} from '../types';
 import {isEmpty} from '../utils';
 import styles from './motion-drawer.module.scss';
-import {applyFinalKeyframe, checkIsSkipMotion, maskDuration} from './utils';
+import {applyFinalKeyframe, checkIsSkipMotion, getMaskMotionOptions} from './utils';
 
 
 /**
@@ -22,12 +22,12 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 
 
 /**
- * 本層遮罩的動畫: 淡入、淡出
+ * 本層遮罩的動畫影格: 淡入、淡出
  * (只在關閉共用遮罩時使用)
  */
-const maskMotion: Record<'enter'|'exit', IModalAnimation> = {
-    enter: {keyframes: {opacity: [0, 1]}, options: {duration: maskDuration}},
-    exit: {keyframes: {opacity: 0}, options: {duration: maskDuration}},
+const maskKeyframes = {
+    enter: {opacity: [0, 1]},
+    exit: {opacity: 0},
 };
 
 
@@ -51,7 +51,7 @@ const MotionDrawer = ({
     modalOptions,
     children,
 }: IProps, ref?: ForwardedRef<HTMLDivElement>) => {
-    const {style, className, isMaskHidden, isHideWithMaskClick, isBodyScrollEnable, isFixedDisabled, animation, isSharedMask = true} = modalOptions ?? {className: ''};
+    const {style, className, isMaskHidden, isHideWithMaskClick, isBodyScrollEnable, isFixedDisabled, animation, maskAnimation, isSharedMask = true} = modalOptions ?? {className: ''};
     const id = useId();
     const [isPresent, safeToRemove] = usePresence();
     const [, animate] = useAnimate();
@@ -94,7 +94,7 @@ const MotionDrawer = ({
             return;
         }
         const onMaskClick = isHideWithMaskClick ? () => hideRef.current() : undefined;
-        const registeredToken = registerMask(onMaskClick);
+        const registeredToken = registerMask(onMaskClick, maskAnimation);
         tokenRef.current = registeredToken;
         setToken(registeredToken);
         return () => {
@@ -158,7 +158,7 @@ const MotionDrawer = ({
 
         const animations: Array<Promise<unknown>> = [];
         if(maskEl){
-            animations.push(animate(maskEl, maskMotion[step].keyframes, maskMotion[step].options).finished);
+            animations.push(animate(maskEl, maskKeyframes[step], getMaskMotionOptions(step, maskAnimation)).finished);
         }
         if(mainEl && mainMotion){
             animations.push(animate(mainEl, mainMotion.keyframes, mainMotion.options).finished);
