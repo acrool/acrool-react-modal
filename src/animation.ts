@@ -1,10 +1,25 @@
-import {TAnimationConfig, TModalEase} from './types';
+import {IModalContentAnimationOptions, TAnimationConfig} from './types';
 
 
 /**
- * 帶一點回彈的曲線，近似原本的 spring
+ * 進場預設的時間與曲線：一路減速、不回彈。
+ * 淡入走在前面：看得清楚的時候還在動，才看得出是慢慢停下來的
  */
-const easeBack: TModalEase = [.22, 1.2, .36, 1];
+const enterOptions: IModalContentAnimationOptions = {
+    duration: .4,
+    ease: [.2, .6, .2, 1],
+    opacity: {duration: .12, ease: 'easeOut'},
+};
+
+/**
+ * 離場預設的時間與曲線：比進場短、不減速。
+ * 很快淡掉，看得見的期間一直在動，不會停在原地才消失
+ */
+const exitOptions: IModalContentAnimationOptions = {
+    duration: .2,
+    ease: [.3, .2, .7, .8],
+    opacity: {duration: .12, ease: 'linear'},
+};
 
 /**
  * 數字補上 px，字串原樣使用
@@ -33,11 +48,11 @@ const generateFadeInFromTop = (
         style: {position: 'absolute', left: '50%', top: toPx(toY)},
         enter: {
             keyframes: {opacity: [0, 1], transform: [from, 'translate(-50%, 0px)']},
-            options: {duration: .2},
+            options: enterOptions,
         },
         exit: {
             keyframes: {opacity: 0, transform: from},
-            options: {duration: .2},
+            options: exitOptions,
         },
     };
 };
@@ -52,11 +67,11 @@ const generateFadeInFromTopCentered = (formY = 20): TAnimationConfig => {
         style: {position: 'absolute', left: '50%', top: '50%'},
         enter: {
             keyframes: {opacity: [0, 1], transform: [`translate(-50%, calc(-50% - ${formY}px))`, 'translate(-50%, calc(-50% - 0px))']},
-            options: {duration: .2},
+            options: enterOptions,
         },
         exit: {
             keyframes: {opacity: 0},
-            options: {duration: .2},
+            options: exitOptions,
         },
     };
 };
@@ -64,23 +79,27 @@ const generateFadeInFromTopCentered = (formY = 20): TAnimationConfig => {
 const zoomInDown: TAnimationConfig = {
     enter: {
         keyframes: {opacity: [0, 1], transform: ['translateY(20px) scale(.5)', 'translateY(40px) scale(1)']},
-        options: {duration: .2},
+        options: enterOptions,
     },
     exit: {
         keyframes: {opacity: 0, transform: 'translateY(20px) scale(.8)'},
-        options: {duration: .2},
+        options: exitOptions,
     },
 };
 
+/**
+ * 在正中央淡入、略為放大，關閉時淡出、略為縮小
+ * (縮放的幅度小：內容一出現就看得清楚，不會一下子跳出來)
+ */
 const zoomInCenter: TAnimationConfig = {
     style: {position: 'absolute', top: '50%', left: '50%'},
     enter: {
-        keyframes: {opacity: [0, 1], transform: ['translate(-50%, -50%) scale(.5)', 'translate(-50%, -50%) scale(1)']},
-        options: {duration: .4, ease: easeBack},
+        keyframes: {opacity: [0, 1], transform: ['translate(-50%, -50%) scale(.95)', 'translate(-50%, -50%) scale(1)']},
+        options: enterOptions,
     },
     exit: {
-        keyframes: {opacity: 0, transform: 'translate(-50%, -50%) scale(.8)'},
-        options: {duration: .2},
+        keyframes: {opacity: 0, transform: 'translate(-50%, -50%) scale(.97)'},
+        options: exitOptions,
     },
 };
 

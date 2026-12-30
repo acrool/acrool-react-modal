@@ -59,6 +59,7 @@ createModal(MyModal, {
 ```
 
 - `options.ease` accepts `linear` / `easeIn` / `easeOut` / `easeInOut` or a cubic-bezier array. Spring is not supported.
+- `options.opacity` / `options.transform` give one property its own `duration` / `delay` / `ease`, e.g. `{duration: .4, opacity: {duration: .12}}` lets the fade finish before the movement.
 - The built-in presets (`animation.zoomInCenter`, `animation.generateFadeInFromTop()` ...) keep the same names.
 - Animations are skipped when the user enables "reduce motion".
 
@@ -254,11 +255,22 @@ const ExamplePage = () => {
   }
   ```
 
-- `maskAnimation`: timing of the mask fade (default `.2` seconds, no delay). Only `duration` / `delay` / `ease` can be set
+- Default timing of the presets that fade in (`zoomInCenter`, `zoomInDown`, `generateFadeInFromTop()`, `generateFadeInFromTopCentered()`):
+  the mask darkens first, the content fades in quickly and settles without bouncing; on close the content leaves first and the background brightens slightly later.
+
+  | | fade | movement |
+  |---|---|---|
+  | enter | `.12`s `easeOut` | `.4`s `[.2, .6, .2, 1]` |
+  | exit | `.12`s `linear` | `.2`s `[.3, .2, .7, .8]` |
+
+  `zoomInCenter` scales from `.95` and leaves at `.97`. The slide presets (drawer, dropdown) keep their own timing.
+
+- `maskAnimation`: timing of the mask fade. Only `duration` / `delay` / `ease` can be set; what you leave out keeps the default
+  (enter `.2`s `easeOut`; exit `.2`s, delayed `.05`s, `[.3, 0, .4, 1]`)
    ```tsx
-  // the content leaves first, the background brightens slightly later
+  // fade out together with the content, without the delay
   maskAnimation = {
-     exit: {duration: .2, delay: .05, ease: [.3, 0, .4, 1]},
+     exit: {delay: 0, ease: 'easeOut'},
   }
   ```
   The shared mask is a single element: it fades in with the options of the modal that brings it in, and fades out with the options of the last modal closed.
