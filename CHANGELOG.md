@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.2.0](https://github.com/acrool/acrool-react-modal/compare/v2.1.0...v2.2.0) (2026-12-30)
+
+
+### Features
+
+* make the quick fade-in that settles without bounce the default motion ([b4f4f37](https://github.com/acrool/acrool-react-modal/commit/b4f4f37bf362861460c657f2e27f89e1c207a60a))
+
 ## [2.1.0](https://github.com/acrool/acrool-react-modal/compare/v2.0.1...v2.1.0) (2026-12-27)
 
 
