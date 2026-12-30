@@ -101,12 +101,15 @@ describe('遮罩的動畫設定', () => {
         delete (Element.prototype as Partial<Element>).animate;
     });
 
-    it('沒有設定時，淡入、淡出都是 0.2 秒、不延遲', async () => {
+    it('沒有設定時，淡入 0.2 秒；淡出 0.2 秒、晚 0.05 秒才開始 (內容先收掉、背景才亮)', async () => {
         act(() => createSample('plain', {isHideWithMaskClick: true}).show());
         await flush();
         await close('plain');
 
-        expect(getMaskTimings().map(({duration, delay}) => [duration, delay])).toEqual([[200, 0], [200, 0]]);
+        expect(getMaskTimings()).toEqual([
+            {duration: 200, delay: 0, easing: 'ease-out'},
+            {duration: 200, delay: 50, easing: 'cubic-bezier(0.3, 0, 0.4, 1)'},
+        ]);
     });
 
     it('淡出可以延遲、換時間與曲線，沒有設定的淡入維持預設', async () => {
@@ -119,13 +122,13 @@ describe('遮罩的動畫設定', () => {
         expect(exit).toEqual(lateTiming);
     });
 
-    it('只設定延遲時，時間維持 0.2 秒', async () => {
-        act(() => createSample('delay', {maskAnimation: {exit: {delay: .05}}}).show());
+    it('只設定延遲時，時間與曲線維持預設', async () => {
+        act(() => createSample('delay', {maskAnimation: {exit: {delay: 0}}}).show());
         await flush();
         await close('delay');
 
         const [, exit] = getMaskTimings();
-        expect([exit.duration, exit.delay]).toEqual([200, 50]);
+        expect(exit).toEqual({duration: 200, delay: 0, easing: 'cubic-bezier(0.3, 0, 0.4, 1)'});
     });
 
     it('遮罩淡完才移除', async () => {

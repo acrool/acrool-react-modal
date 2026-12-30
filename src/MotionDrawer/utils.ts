@@ -2,9 +2,14 @@ import {IModalAnimation, IModalAnimationOptions, TMaskAnimationConfig} from '../
 
 
 /**
- * 遮罩動畫預設的時間 (秒)
+ * 遮罩動畫預設的時間與曲線 (秒)
+ * 淡入: 先暗下來，內容再進來
+ * 淡出: 晚一點才開始，內容快不見了背景才亮；兩個一起慢慢淡出的話，背景已經亮了、內容還淡淡地留著，看起來像殘影
  */
-const maskDuration = .2;
+const defaultMaskOptions: Record<'enter'|'exit', IModalAnimationOptions> = {
+    enter: {duration: .2, ease: 'easeOut'},
+    exit: {duration: .2, delay: .05, ease: [.3, 0, .4, 1]},
+};
 
 
 /**
@@ -13,7 +18,7 @@ const maskDuration = .2;
  * @param maskAnimation 該層的遮罩動畫設定
  */
 export const getMaskMotionOptions = (step: 'enter'|'exit', maskAnimation?: TMaskAnimationConfig): IModalAnimationOptions => {
-    return {duration: maskDuration, ...maskAnimation?.[step]};
+    return {...defaultMaskOptions[step], ...maskAnimation?.[step]};
 };
 
 
